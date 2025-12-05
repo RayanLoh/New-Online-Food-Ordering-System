@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DiLiCiousNaYaR</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/New_Online_Food_Ordering_System.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div id="header-placeholder">
+        <header>
+            <nav class="navbar">
+                <a asp-controller="Home" asp-action="Index" class="nav-logo">DiLiCious<span class="text-primary">NaYaR</span></a>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a asp-controller="Home" asp-action="Index" class="nav-link">Home</a></li>
+                    <li class="nav-item"><a asp-controller="Home" asp-action="Menu" class="nav-link">Menu</a></li>
+                    <li class="nav-item"><a asp-controller="Home" asp-action="About" class="nav-link">About</a></li>
+                    <li class="nav-item"><a asp-controller="Home" asp-action="Contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-icons">
+                    <a asp-controller="Home" asp-action="Cart" class="icon-link" id="cart-button">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cart-badge">0</span>
+                    </a>
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <a asp-action="Account" class="icon-link" title="Account">
+                            <i class="fas fa-user"></i>
+                            <span class="ms-1">@User.Identity.Name</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="#" class="icon-link" id="login-icon-btn" title="Login" data-bs-toggle="modal" data-bs-target="#login-modal">
+                            <i class="fas fa-user"></i>
+                        </a>
+                    }
+                </div>
+            </nav>
+        </header>
+    </div>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    @await Html.PartialAsync("_LoginPartial")
+
+    <div id="footer-placeholder">
+        <footer class="border-top footer text-muted">
+            <div class="footer-container">
+                <div class="footer-col">
+                    <a asp-controller="Home" asp-action="Index" class="nav-logo">DiLiCious<span class="text-primary">NaYaR</span></a>
+                    <p style="margin-top: 1rem; font-size: 0.9rem;">
+                        Experience gourmet, delivered. Fresh, fast, and exquisite.
+                    </p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li><a asp-controller="Home" asp-action="Menu">Menu</a></li>
+                        <li><a asp-controller="Home" asp-action="About">About Us</a></li>
+                        <li><a asp-controller="Home" asp-action="Contact">Contact</a></li>
+                        <li><a asp-controller="Home" asp-action="Cart">Your Cart</a></li>
+                        <li><a asp-controller="Home" asp-action="Login">Login</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt" style="margin-right: 8px;"></i> 123 Cyber Street, Malaysia</li>
+                        <li><i class="fas fa-envelope" style="margin-right: 8px;"></i> contact@diliciousnayar.com</li>
+                        <li><i class="fas fa-phone" style="margin-right: 8px;"></i> +60 12-345 6789</li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Follow Us</h4>
+                    <div class="footer-social-icons">
+                        <a href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i></a>
+                        <a href="https://web.facebook.com/" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-copyright">
+                &copy; <span id="copyright-year"></span> DiLiCiousNaYaR. All Rights Reserved.
+            </div>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

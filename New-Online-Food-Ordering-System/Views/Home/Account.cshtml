@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "My Account";
+}
+
+<div class="account-section">
+    <div class="account-container">
+        <h3>Welcome, @ViewData["UserEmail"]!</h3>
+        <p class="text-muted">You are securely logged in via ASP.NET Core.</p>
+
+        <div class="mt-4">
+            <button class="btn btn-danger" onclick="logoutUser()">Log Out</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,110 @@
+﻿@* Converted to Bootstrap 5 modal markup so data-bs-toggle/data-bs-target works *@
+<div class="modal fade" id="login-modal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="loginModalLabel">Login to Your Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="login-form">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input class="form-control" type="email" id="email" name="email" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input class="form-control" type="password" id="password" name="password" required />
+                    </div>
+                    <div class="mb-3">
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </div>
+                </form>
+
+                <div class="text-center my-3">OR</div>
+
+                <div class="d-grid mb-2">
+                    <a href="#" class="btn btn-outline-danger" id="google-login-btn">
+                        <i class="fab fa-google me-2"></i> Sign in with Google
+                    </a>
+                </div>
+
+                <p class="text-center">Don't have an account? <a href="#" id="open-signup-link" data-bs-target="#signup-modal" data-bs-toggle="modal" data-bs-dismiss="modal">Sign Up</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Signup modal (Bootstrap 5 structure) -->
+<div class="modal fade" id="signup-modal" tabindex="-1" aria-labelledby="signupModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="signupModalLabel">Create your account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="signup-form" method="post" action="/signup">
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label for="fullname" class="form-label">Full name</label>
+                            <input id="fullname" name="fullname" type="text" class="form-control" autocomplete="name" required maxlength="80" />
+                        </div>
+                        <div class="col-12">
+                            <label for="email-signup" class="form-label">Email</label>
+                            <input id="email-signup" name="email" type="email" class="form-control" autocomplete="email" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input id="phone" name="phone" type="tel" class="form-control" inputmode="tel" pattern="^[0-9\-\+\s\(\)]{7,20}$" placeholder="+1 (555) 555-5555" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Delivery address</label>
+                        <textarea id="address" name="address" class="form-control" placeholder="Street, building, apartment..." required></textarea>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="password-signup" class="form-label">Password</label>
+                            <input id="password-signup" name="password" type="password" class="form-control" minlength="8" required />
+                        </div>
+                        <div class="col-6">
+                            <label for="confirm" class="form-label">Confirm password</label>
+                            <input id="confirm" name="confirm" type="password" class="form-control" minlength="8" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" id="agree" name="agree" class="form-check-input" required />
+                        <label class="form-check-label" for="agree">I agree to the terms and privacy policy</label>
+                    </div>
+
+                    <div class="d-grid mb-2">
+                        <button type="submit" class="btn btn-primary">Create account</button>
+                    </div>
+
+                    <div class="text-center my-2">OR</div>
+
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-outline-danger flex-fill" id="google-signup-btn">
+                            <i class="fab fa-google me-2"></i> Google
+                        </a>
+                        <a href="#" class="btn btn-outline-primary flex-fill" id="facebook-signup-btn">
+                            <i class="fab fa-facebook-f me-2"></i> Facebook
+                        </a>
+                    </div>
+
+                    <p class="text-center mt-3">Already have an account? <a href="#" id="back-to-login-link" data-bs-toggle="modal" data-bs-target="#login-modal" data-bs-dismiss="modal">Login</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
