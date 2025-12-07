@@ -1,0 +1,59 @@
+﻿@model New_Online_Food_Ordering_System.Models.FoodItem
+
+@{
+    ViewData["Title"] = "Add New Food";
+    Layout = "_Layout";
+}
+
+<div class="container mt-5">
+    <h2 class="text-white">Add New Menu Item</h2>
+    <a asp-action="Index" class="btn btn-secondary btn-lg">
+        <i class="fas fa-arrow-left me-2"></i> Back to List
+    </a>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Create" enctype="multipart/form-data" style="background: #222; padding: 20px; border-radius: 10px;">
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Food Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Description</label>
+                    <textarea asp-for="Description" class="form-control"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Price (RM)</label>
+                    <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Category</label>
+                    <select asp-for="Category" class="form-control">
+                        <option value="Main">Main Course</option>
+                        <option value="Beverage">Beverage</option>
+                        <option value="Dessert">Dessert</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white">Upload Image</label>
+                    <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" asp-for="IsAvailable" />
+                    <label class="form-check-label text-white">Is Available?</label>
+                </div>
+
+                <button type="submit" class="btn btn-success">Save Item</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,25 +1,51 @@
-﻿using New_Online_Food_Ordering_System.Models;
+﻿@using New_Online_Food_Ordering_System.Models
 @model IEnumerable<FoodItem>
 
-<div class="menu-grid">
-    @foreach (var item in Model)
-    {
-        <article class="food-card">
-            <img src="@item.ImageUrl" class="card-img" />
-            <div class="card-body">
-                <h3>@item.Name</h3>
-                <p>@item.Description</p>
-                <div class="card-footer">
-                    <span>$@item.Price</span>
-                    <button class="btn-add-to-cart"
-                            onclick="addToCart({ id: @item.Id, name: '@item.Name', price: @item.Price, image: '@item.ImageUrl' })">
-                        <i class="fas fa-cart-plus"></i> Add
-                    </button>
+@{
+    ViewData["Title"] = "Menu";
+    // 从 ViewData 获取桌号 (由 Controller 传入)
+    var tableId = ViewData["TableId"];
+}
+
+@if (tableId != null)
+{
+    <div class="alert alert-success text-center mb-4 table-info-banner" role="alert">
+        <i class="fas fa-utensils me-2"></i> You are ordering for <strong>Table @tableId</strong>
+    </div>
+}
+
+@if (Model != null && Model.Any())
+{
+    <div class="menu-grid">
+        @foreach (var item in Model)
+        {
+            <article class="food-card">
+                <img src="@item.ImageUrl" class="card-img" alt="@item.Name" />
+
+                <div class="card-body">
+                    <h3>@item.Name</h3>
+                    <p class="card-desc">@item.Description</p>
+
+                    <div class="card-footer">
+                        <span class="card-price">$@item.Price</span>
+
+                        <button class="btn-add-to-cart"
+                                onclick="addToCart({ id: @item.Id, name: '@item.Name', price: @item.Price, image: '@item.ImageUrl' })">
+                            <i class="fas fa-cart-plus"></i> Add
+                        </button>
+                    </div>
                 </div>
-            </div>
-        </article>
-    }
-</div>
+            </article>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <h3 class="text-white">Loading menu...</h3>
+        <p class="text-muted">If this takes too long, please check your connection.</p>
+    </div>
+}
 
 @section Scripts {
     <script src="~/js/site.js" asp-append-version="true"></script>

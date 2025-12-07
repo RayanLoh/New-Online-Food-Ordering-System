@@ -1,48 +1,71 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
+using New_Online_Food_Ordering_System.Data; // 引用你的 Data 命名空间
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ==========================================
+// 🟢 1. 添加服务 (Add Services)
+// ==========================================
+
+// 添加 MVC 控制器和视图服务
 builder.Services.AddControllersWithViews();
 
+// 添加 Session 服务 (用于存储桌号 TableId)
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // 30????????
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // 30分钟如果不动，Session失效
+    options.Cookie.HttpOnly = true; // 增强安全性，JS无法读取
+    options.Cookie.IsEssential = true; // 必须的 Cookie
 });
 
-// 1. ?? Authentication ??
+// 添加 Authentication (认证) 服务 - 使用 Cookie
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Home/Index"; // ???????????
-        options.ExpireTimeSpan = TimeSpan.FromDays(7); // Cookie ????
+        options.LoginPath = "/Home/Index"; // 如果没登录试图访问受保护页面，跳回首页
+        options.ExpireTimeSpan = TimeSpan.FromDays(7); // Cookie 存活7天
     });
 
+// 添加数据库上下文 (AppDbContext)
+// 注意：如果你还没有配置 appsettings.json 里的 ConnectionStrings，这行可能会报错
+// 这里的 "DefaultConnection" 要和 appsettings.json 里的一致
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ==========================================
+// ⛔️ 警戒线：构建应用
+// ==========================================
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// ==========================================
+// 🟡 2. 配置 HTTP 管道 (Middleware Pipeline)
+// ==========================================
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseStaticFiles(); // 允许访问 wwwroot 下的 css/js/图片
 
 app.UseRouting();
 
-app.UseAuthentication(); // <--- ???????? Cookie
-app.UseAuthorization();  // <--- ??????????
+// 中间件顺序非常重要：
+// 1. 先认证 (Authentication): 检查 "你是谁" (读 Cookie)
+app.UseAuthentication();
 
+// 2. 再授权 (Authorization): 检查 "你能干什么" (角色权限)
+app.UseAuthorization();
+
+// 3. Session 必须在 UseRouting 之后，MapControllerRoute 之前
 app.UseSession();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}"); // 默认路由：Home -> Index
 
 app.Run();

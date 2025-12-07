@@ -1,6 +1,7 @@
-﻿using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using New_Online_Food_Ordering_System.Models;
+using System.Diagnostics;
 
 namespace New_Online_Food_Ordering_System.Controllers
 {
@@ -31,7 +32,7 @@ namespace New_Online_Food_Ordering_System.Controllers
         [HttpGet]
         public IActionResult Cart()
         {
-            return View();
+           return RedirectToAction("Index", "Cart");
         }
 
         public IActionResult Checkout()
@@ -45,8 +46,21 @@ namespace New_Online_Food_Ordering_System.Controllers
         }
 
         [HttpGet]
-        public IActionResult Menu()
+        public IActionResult Menu(int? tableId)
         {
+
+            // 1. 如果 URL 里有 tableId (说明是刚扫码进来的)
+            if (tableId.HasValue)
+            {
+                // 把它存进 Session ("记在脑子里")
+                HttpContext.Session.SetInt32("CurrentTableId", tableId.Value);
+            }
+
+            // 2. 从 Session 读取桌号 (为了显示在页面上)
+            // 即使刷新页面，Session 还在
+            var currentTable = HttpContext.Session.GetInt32("CurrentTableId");
+            ViewData["TableId"] = currentTable; // 传给前端显示
+
             // 1. 创建模拟数据 (以后这里会变成从 AWS RDS 读取)
             List<FoodItem> items = new List<FoodItem>
     {
@@ -56,6 +70,14 @@ namespace New_Online_Food_Ordering_System.Controllers
 
             // 2. 把 items 放进 View() 的括号里
             return View(items);
+        }
+
+        public IActionResult Tables()
+        {
+            // 模拟餐厅有 6 张桌子
+            // 以后你可以从 _context.Tables.ToList() 拿数据
+            var tables = new List<int> { 1, 2, 3, 4, 5, 6 };
+            return View(tables);
         }
 
         public IActionResult Privacy()

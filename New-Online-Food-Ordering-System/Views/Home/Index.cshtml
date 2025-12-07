@@ -8,10 +8,22 @@
         <div class="hero-content">
             <h1 class="hero-title">Experience <span class="text-primary">DiLiCious</span>, Delivered.</h1>
             <p class="hero-subtitle">World-class cuisine, straight to your door. Fresh, fast, and exquisite.</p>
-            <a asp-controller="Home" asp-action="Menu" class="btn btn-primary">Browse Menu</a>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+            {
+                <div class="d-flex justify-content-center gap-3">
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-danger btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i> Admin Dashboard
+                    </a>
+                    <a asp-controller="Home" asp-action="Menu" class="btn btn-outline-light">
+                        View Menu as Customer
+                    </a>
+                </div>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Menu" class="btn btn-primary">Browse Menu</a>
+            }
         </div>
     </section>
 </main>
-
-<div class="modal-overlay" id="login-modal-overlay">
-</div>

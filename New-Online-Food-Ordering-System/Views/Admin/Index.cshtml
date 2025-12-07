@@ -1,0 +1,71 @@
+﻿@model IEnumerable<New_Online_Food_Ordering_System.Models.FoodItem>
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container mt-5" style="min-height: 80vh;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white">🍔 Menu Management</h2>
+        <a asp-action="Create" class="btn btn-success btn-lg">
+            <i class="fas fa-plus"></i> Add New Item
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle" style="border-radius: 10px; overflow: hidden;">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Category</th>
+                    <th>Available</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@item.ImageUrl" alt="@item.Name" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                        </td>
+                        <td class="fw-bold">@item.Name</td>
+                        <td class="text-success fw-bold">RM @item.Price</td>
+                        <td><span class="badge bg-secondary">@item.Category</span></td>
+                        <td>
+                            @if (item.IsAvailable)
+                            {
+                                <span class="badge bg-success">In Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Sold Out</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary btn-sm me-2">
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;"
+                                  onsubmit="return confirm('Are you sure you want to delete @item.Name?');">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;"
+              onsubmit="localStorage.removeItem('DiLiCious_isLoggedIn');">
+            <button type="submit" class="btn btn-danger btn-lg">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </form>
+    </div>
+</div>

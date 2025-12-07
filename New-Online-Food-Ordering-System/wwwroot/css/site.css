@@ -270,6 +270,7 @@ ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 2rem;
+    margin-top: 100px;
 }
 
 .food-card {
@@ -1291,4 +1292,14 @@ ul {
         transform: scale(1);
         opacity: 1;
     }
+}
+
+/* ======== Table Info Banner (桌号提示条) ======== */
+.table-info-banner {
+    background-color: var(--color-primary); /* 电光绿 */
+    color: var(--color-dark); /* 深色文字 */
+    font-weight: 700; /* 加粗 */
+    border: none; /* 去掉默认边框 */
+    border-radius: 8px; /* 圆角 (可选，为了更好看) */
+    box-shadow: 0 4px 15px rgba(173, 255, 47, 0.2); /* 发光效果 (可选) */
 }
