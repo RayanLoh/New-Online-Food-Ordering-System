@@ -1,5 +1,10 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Amazon;
+using Amazon.S3;
+using Amazon.S3.Model;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using New_Online_Food_Ordering_System.Models;
 using New_Online_Food_Ordering_System.Data; // 引用你的 Data 命名空间
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,6 +52,12 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
+}
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var context = services.GetRequiredService<AppDbContext>();
 }
 
 app.UseHttpsRedirection();

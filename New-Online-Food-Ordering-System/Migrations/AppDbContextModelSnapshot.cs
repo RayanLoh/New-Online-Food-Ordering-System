@@ -55,30 +55,6 @@ namespace New_Online_Food_Ordering_System.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("MenuItems", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Category = "Main",
-                            CreatedAt = new DateTime(2025, 12, 5, 21, 45, 23, 982, DateTimeKind.Local).AddTicks(7378),
-                            Description = "Cyberpunk style burger",
-                            ImageUrl = "https://images.unsplash.com/photo-1568901346375-23c9450c58cd",
-                            IsAvailable = true,
-                            Name = "Neon Burger",
-                            Price = 15.99m
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Category = "Main",
-                            CreatedAt = new DateTime(2025, 12, 5, 21, 45, 23, 982, DateTimeKind.Local).AddTicks(7398),
-                            Description = "Pizza with multiple states",
-                            ImageUrl = "https://images.unsplash.com/photo-1513104890138-7c749659a591",
-                            IsAvailable = true,
-                            Name = "Quantum Pizza",
-                            Price = 22.50m
-                        });
                 });
 
             modelBuilder.Entity("New_Online_Food_Ordering_System.Models.Order", b =>

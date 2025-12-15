@@ -70,13 +70,6 @@ namespace New_Online_Food_Ordering_System.Data
                 .WithMany() // FoodItem 不需要知道它被哪些订单点过，所以这里留空
                 .HasForeignKey(oi => oi.FoodItemId)
                 .OnDelete(DeleteBehavior.Restrict); // 删了菜单里的菜，不能把历史订单删了（防止数据丢失）
-
-            // --- D. 种子数据 (Seed Data) ---
-            // 当数据库创建时，自动塞入一些初始数据，不用手动一条条加
-            modelBuilder.Entity<FoodItem>().HasData(
-                new FoodItem { Id = 1, Name = "Neon Burger", Price = 15.99m, Description = "Cyberpunk style burger", ImageUrl = "https://images.unsplash.com/photo-1568901346375-23c9450c58cd", IsAvailable = true, Category = "Main" },
-                new FoodItem { Id = 2, Name = "Quantum Pizza", Price = 22.50m, Description = "Pizza with multiple states", ImageUrl = "https://images.unsplash.com/photo-1513104890138-7c749659a591", IsAvailable = true, Category = "Main" }
-            );
         }
     }
 }
