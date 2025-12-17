@@ -9,7 +9,7 @@ using New_Online_Food_Ordering_System.Data; // 引用你的 Data 命名空间
 
 var builder = WebApplication.CreateBuilder(args);
 
-//builder.WebHost.UseKestrel(serverOptions => { serverOptions.ListenAnyIP(5000); });
+builder.WebHost.UseKestrel(serverOptions => { serverOptions.ListenAnyIP(5000); });
 
 // ==========================================
 // 🟢 1. 添加服务 (Add Services)
