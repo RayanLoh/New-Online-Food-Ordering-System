@@ -41,7 +41,6 @@ namespace New_Online_Food_Ordering_System.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsAvailable")
@@ -135,9 +134,6 @@ namespace New_Online_Food_Ordering_System.Migrations
                     b.Property<int?>("CurrentOrderId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("CurrentOrderId1")
-                        .HasColumnType("int");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -145,7 +141,7 @@ namespace New_Online_Food_Ordering_System.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CurrentOrderId1");
+                    b.HasIndex("CurrentOrderId");
 
                     b.ToTable("Tables", (string)null);
                 });
@@ -184,7 +180,7 @@ namespace New_Online_Food_Ordering_System.Migrations
                 {
                     b.HasOne("New_Online_Food_Ordering_System.Models.Order", "CurrentOrder")
                         .WithMany()
-                        .HasForeignKey("CurrentOrderId1");
+                        .HasForeignKey("CurrentOrderId");
 
                     b.Navigation("CurrentOrder");
                 });
