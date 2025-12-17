@@ -1,0 +1,63 @@
+﻿@model IEnumerable<New_Online_Food_Ordering_System.Models.Table>
+
+@{
+    ViewData["Title"] = "Table Management";
+    Layout = "_Layout";
+}
+
+<div class="container mt-5" style="min-height: 80vh;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white">🪑 Table Management</h2>
+
+        <a asp-action="CreateTable" class="btn btn-success btn-lg">
+            <i class="fas fa-plus"></i> Add New Table
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle" style="border-radius: 10px; overflow: hidden;">
+            <thead class="table-secondary">
+                <tr>
+                    <th>ID</th>
+                    <th>Name / No.</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var table in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@table.Id</td>
+                        <td class="fw-bold">@table.Name</td>
+                        <td>@table.Capacity</td>
+                        <td>
+                            @if (table.CurrentOrderId.HasValue)
+                            {
+                                // 如果 CurrentOrderId 有值，说明桌子被占用
+                                <span class="badge bg-danger">Occupied (Order #@table.CurrentOrderId)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Available</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="EditTable" asp-route-id="@table.Id" class="btn btn-primary btn-sm me-2">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+
+                            <form asp-action="DeleteTable" asp-route-id="@table.Id" method="post" style="display:inline;"
+                                  onsubmit="return confirm('Are you sure you want to delete Table @table.Name?');">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

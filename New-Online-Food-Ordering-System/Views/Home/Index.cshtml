@@ -1,4 +1,7 @@
-﻿@{
+﻿@using New_Online_Food_Ordering_System.Models
+@model IEnumerable<Table>
+
+@{
     ViewData["Title"] = "Home Page";
     Layout = "_Layout";
 }
@@ -22,8 +25,35 @@
             }
             else
             {
-                <a asp-controller="Home" asp-action="Menu" class="btn btn-primary">Browse Menu</a>
+                <div class="table-selection-area text-center">
+                    <h3 class="mb-3">Select Your Table</h3>
+
+                    <select id="table-selector" class="form-select form-select-lg mb-4 mx-auto" style="max-width: 300px;">
+                        <option value="">-- Choose Table Number --</option>
+
+                        @if (Model != null)
+                        {
+                            @foreach (var table in Model.Where(t => !t.CurrentOrderId.HasValue))
+                            {
+                                <option value="@table.Id">@table.Name (Seats: @table.Capacity)</option>
+                            }
+                        }
+                    </select>
+
+                    <a id="browse-menu-btn"
+                       asp-controller="Home"
+                       asp-action="Menu"
+                       class="btn btn-primary btn-lg d-none">
+                        <i class="fas fa-book-open me-2"></i> Browse Menu
+                    </a>
+
+                    <p id="selection-message" class="text-danger mt-3 d-none">Please select a valid table number.</p>
+                </div>
             }
         </div>
     </section>
 </main>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+}

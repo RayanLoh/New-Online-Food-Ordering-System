@@ -1,4 +1,49 @@
-﻿/* ==========================================================================
+﻿document.addEventListener('DOMContentLoaded', function () {
+    // 1. 获取所有元素
+    const selector = document.getElementById('table-selector');
+    const browseBtn = document.getElementById('browse-menu-btn');
+    const message = document.getElementById('selection-message');
+
+    // 2. 核心修正：添加检查。
+    if (selector && browseBtn && message) {
+
+        selector.addEventListener('change', function () {
+            const selectedTableId = this.value;
+
+            if (selectedTableId) {
+
+                // 🟢 核心修正：异步调用后端 SetTable Action
+                // 这将确保 TableId 被正确存入服务器 Session
+                fetch('/Home/SetTable', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    // 将 tableId 包装成 JSON 发送到后端
+                    body: JSON.stringify({ tableId: selectedTableId })
+                })
+                    .then(res => {
+                        // 假设 SetTable 成功后会返回 200 或重定向
+                        // 这里的 Fetch 只需要确保数据发送成功
+                        console.log('Table ID set successfully in session.');
+
+                        // 3. 成功后，显示按钮
+                        browseBtn.classList.remove('d-none');
+                        message.classList.add('d-none');
+                    })
+                    .catch(err => {
+                        console.error('Error setting table ID:', err);
+                        alert('Error setting table. Please refresh.');
+                    });
+
+            } else {
+                // 4. 隐藏按钮并显示提示
+                browseBtn.classList.add('d-none');
+                message.classList.remove('d-none');
+            }
+        });
+    }
+});
+
+/* ==========================================================================
    DiLiCiousNaYaR - Site Logic
    包含了: 页面初始化, 购物车 AJAX, 登录逻辑, Admin 入口, UI 动画
    ========================================================================== */
@@ -244,3 +289,93 @@ function setActiveNavLinks() {
         }
     });
 }
+
+// site.js 或 Checkout 页面的 script
+document.getElementById('payment-confirmed-btn').addEventListener('click', function () {
+    // 弹出加载提示
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+    // 调用后端的 PlaceOrder 方法
+    fetch('/Order/PlaceOrder', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+        .then(response => {
+            if (response.redirected) {
+                // 如果成功，后端会重定向到 OrderConfirmation 页面
+                window.location.href = response.url;
+            } else {
+                return response.json().then(err => { throw err; });
+            }
+        })
+        .catch(error => {
+            alert("Order failed: " + (error.message || "Please try again."));
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-check"></i> I Have Paid';
+        });
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const payBtn = document.getElementById('payment-confirmed-btn');
+
+    if (payBtn) {
+        payBtn.addEventListener('click', function () {
+            // 防止重复点击
+            payBtn.disabled = true;
+            payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            // 发送 POST 请求到 OrderController 的 PlaceOrder Action
+            fetch('/Order/PlaceOrder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+                .then(res => {
+                    // 如果后端执行了 RedirectToAction，fetch 会拿到 redirected 为 true
+                    if (res.redirected) {
+                        window.location.href = res.url;
+                    } else {
+                        return res.json();
+                    }
+                })
+                .then(data => {
+                    if (data && !data.success) {
+                        alert("Error: " + data.message);
+                        payBtn.disabled = false;
+                        payBtn.innerHTML = '<i class="fas fa-check"></i> I Have Paid';
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    payBtn.disabled = false;
+                    payBtn.innerHTML = '<i class="fas fa-check"></i> I Have Paid';
+                });
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const tableSelector = document.getElementById('table-selector');
+    const browseBtn = document.getElementById('browse-menu-btn');
+
+    if (tableSelector && browseBtn) {
+        tableSelector.addEventListener('change', function () {
+            const selectedId = this.value;
+
+            if (selectedId) {
+                // 1. 显示按钮
+                browseBtn.classList.remove('d-none');
+
+                // 2. 🟢 动态修改按钮的链接，把 tableId 拼接到 URL 后面
+                // 变成类似 /Home/Menu?tableId=5
+                browseBtn.href = `/Home/Menu?tableId=${selectedId}`;
+
+                console.log("Selected Table ID:", selectedId);
+            } else {
+                browseBtn.classList.add('d-none');
+            }
+        });
+    }
+});

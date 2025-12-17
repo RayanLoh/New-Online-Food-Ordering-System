@@ -218,7 +218,8 @@ ul {
     justify-content: center;
     text-align: center;
     padding: 0 5%;
-    background: linear-gradient(rgba(18, 18, 18, 0.8), var(--color-dark)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+    background: linear-gradient(rgba(18, 18, 18, 0.8), var(--color-dark)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1920&q=80') no-repeat center center;
+    background-size: cover;
     animation: fadeIn 1s ease-out;
 }
 
@@ -1302,4 +1303,33 @@ ul {
     border: none; /* 去掉默认边框 */
     border-radius: 8px; /* 圆角 (可选，为了更好看) */
     box-shadow: 0 4px 15px rgba(173, 255, 47, 0.2); /* 发光效果 (可选) */
+}
+
+/* ----------------------------------------------------
+   修正 Banner 被 Header 遮挡的问题
+   ---------------------------------------------------- */
+
+/* 1. 样式化 Banner */
+.table-info-banner {
+    /* 使用 sticky 定位，让 Banner 固定在滚动条顶部 */
+    position: sticky;
+    /* 调整 top 值：假设 Navbar 高度 60px，Banner 应该从 60px 开始显示 */
+    /* 🚨 您需要根据您的实际 Navbar 高度调整这个值 */
+    top: 60px;
+    /* 确保 Banner 在内容之上，但仍在 Navbar 之下 */
+    z-index: 1000;
+    /* 增加顶部内边距，让它不紧贴 Navbar */
+    margin-top: 10px;
+    /* 使其宽度铺满整个容器 */
+    width: 100%;
+}
+
+/* 2. 修正主内容区域的偏移 */
+/* 如果 Banner 是 sticky 定位，主内容区域可能需要额外的顶部内边距/外边距 
+   防止内容被 Header 和 Banner 遮挡。
+   请在包裹 Menu 内容的主 div 上应用这个样式。
+*/
+.main-content-area {
+    /* 假设 Header + Banner 总高度约为 120px，防止内容被遮挡 */
+    padding-top: 120px;
 }

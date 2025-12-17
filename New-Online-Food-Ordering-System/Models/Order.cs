@@ -7,12 +7,13 @@ namespace New_Online_Food_Ordering_System.Models
         [Key]
         public int Id { get; set; }
 
+        public int TableId { get; set; }
+
+        public Table? Table { get; set; }
+
         // --- 餐厅堂食的核心 ---
         [Required]
-        public string TableName { get; set; } // 例如："Table 1", "VIP Room 2"
-
-        // 如果这单是会员点的，可以存用户ID (如果是游客就空着)
-        public string? UserId { get; set; }
+        public string? TableName { get; set; } // 例如："Table 1", "VIP Room 2"
 
         // 订单总金额
         public decimal TotalPrice { get; set; }

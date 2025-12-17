@@ -3,14 +3,14 @@
 
 @{
     ViewData["Title"] = "Menu";
-    // 从 ViewData 获取桌号 (由 Controller 传入)
-    var tableId = ViewData["TableId"];
+    // 从 ViewData 获取桌名 (由 Controller 传入)
+    var tableName = ViewData["TableName"] as string;
 }
 
-@if (tableId != null)
+@if (!string.IsNullOrEmpty(tableName))
 {
     <div class="alert alert-success text-center mb-4 table-info-banner" role="alert">
-        <i class="fas fa-utensils me-2"></i> You are ordering for <strong>Table @tableId</strong>
+        <i class="fas fa-utensils me-2"></i> You Current Table is <strong>@tableName</strong>
     </div>
 }
 

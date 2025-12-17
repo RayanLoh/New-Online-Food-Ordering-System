@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using New_Online_Food_Ordering_System.Data;
+using New_Online_Food_Ordering_System.Extensions;
 using New_Online_Food_Ordering_System.Models;
 using System.Diagnostics;
+using static New_Online_Food_Ordering_System.SessionConstants;
 
 namespace New_Online_Food_Ordering_System.Controllers
 {
@@ -18,7 +21,9 @@ namespace New_Online_Food_Ordering_System.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            var availableTables = _context.Tables.ToList();
+
+            return View(availableTables);
         }
 
         public IActionResult About()
@@ -37,9 +42,45 @@ namespace New_Online_Food_Ordering_System.Controllers
            return RedirectToAction("Index", "Cart");
         }
 
+        // HomeController.cs 内部
+
         public IActionResult Checkout()
         {
+            // 调用下方定义的辅助方法
+            var (guestId, tableId) = GetSessionIdentifiers();
+
+            if (!tableId.HasValue || string.IsNullOrEmpty(guestId))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            // 注意：这里需要引用 static SessionConstants 里的 TableIdKey 和 GuestIdKey
+            var cartKey = $"Cart_T{tableId.Value}_G{guestId}";
+
+            // 确保引用了 New_Online_Food_Ordering_System.Extensions
+            var cartItems = HttpContext.Session.GetObjectFromJson<List<CartItem>>(cartKey) ?? new List<CartItem>();
+
+            if (!cartItems.Any())
+            {
+                return RedirectToAction("Index", "Cart", "Cart"); // 明确跳回 Cart 控制器的 Index
+            }
+
+            // 计算总价
+            decimal totalPrice = cartItems.Sum(item => item.Price * item.Quantity);
+
+            // 存入 ViewBag 传给页面
+            ViewBag.TotalPrice = totalPrice;
+
             return View();
+        }
+
+        // 🟢 必须把这个方法也复制到 HomeController 类里面
+        private (string? GuestId, int? TableId) GetSessionIdentifiers()
+        {
+            // 这里使用你 static 导入的常量
+            var guestId = HttpContext.Session.GetString(New_Online_Food_Ordering_System.SessionConstants.GuestIdKey);
+            var tableId = HttpContext.Session.GetInt32(New_Online_Food_Ordering_System.SessionConstants.TableIdKey);
+            return (guestId, tableId);
         }
 
         public IActionResult Contact()
@@ -48,35 +89,63 @@ namespace New_Online_Food_Ordering_System.Controllers
         }
 
         [HttpGet]
-        public IActionResult Menu(int? tableId)
+        public async Task<IActionResult> Menu(int? tableId)
         {
-            // 1. Session 逻辑 (保持不变)
+            // 1. 如果 URL 传了 ID，存进 Session
             if (tableId.HasValue)
             {
-                HttpContext.Session.SetInt32("CurrentTableId", tableId.Value);
+                HttpContext.Session.SetInt32(TableIdKey, tableId.Value);
             }
 
-            var currentTable = HttpContext.Session.GetInt32("CurrentTableId");
-            ViewData["TableId"] = currentTable; // 传给前端显示
+            // 2. 🟢 核心修正：不管 URL 有没有传 ID，都从 Session 拿一次
+            // 这样即便重定向过来不带参数，也能拿到之前存的 ID
+            var currentTableId = HttpContext.Session.GetInt32(TableIdKey);
 
-            // ===============================================
-            // 🚀 3. 关键修改：从 RDS 读取数据
-            // ===============================================
-            // 从数据库的 MenuItems 表中获取所有数据，并筛选出 isAvailable=true 的项目
-            List<FoodItem> items = _context.MenuItems
-                                          .Where(i => i.IsAvailable == true) // 根据 JSON 数据过滤
-                                          .ToList();
+            // 3. 只要 Session 有 ID，就去查名字
+            if (currentTableId.HasValue)
+            {
+                var table = await _context.Tables
+                                          .FirstOrDefaultAsync(t => t.Id == currentTableId.Value);
 
-            // 2. 把 items (现在是数据库里的真实数据) 放进 View() 的括号里
+                if (table != null)
+                {
+                    ViewData["TableName"] = table.Name;
+                }
+            }
+
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString(GuestIdKey)))
+            {
+                // 生成一个唯一的临时 ID
+                HttpContext.Session.SetString(GuestIdKey, Guid.NewGuid().ToString().Substring(0, 8));
+            }
+
+            // 4. 加载菜单项
+            var items = await _context.MenuItems
+                                      .Where(i => i.IsAvailable)
+                                      .ToListAsync();
+
             return View(items);
         }
 
         public IActionResult Tables()
         {
-            // 模拟餐厅有 6 张桌子
-            // 以后你可以从 _context.Tables.ToList() 拿数据
-            var tables = new List<int> { 1, 2, 3, 4, 5, 6 };
-            return View(tables);
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult SetTable([FromBody] TableRequest request) // 使用类接收
+        {
+            if (request != null && request.TableId > 0)
+            {
+                HttpContext.Session.SetInt32(TableIdKey, request.TableId);
+                return Json(new { success = true });
+            }
+            return Json(new { success = false, message = "Invalid Table ID" });
+        }
+
+        public class TableRequest
+        {
+            public int TableId { get; set; }
         }
 
         public IActionResult Privacy()

@@ -9,7 +9,7 @@ using New_Online_Food_Ordering_System.Data; // 引用你的 Data 命名空间
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseKestrel(serverOptions => { serverOptions.ListenAnyIP(5000); });
+//builder.WebHost.UseKestrel(serverOptions => { serverOptions.ListenAnyIP(5000); });
 
 // ==========================================
 // 🟢 1. 添加服务 (Add Services)
@@ -22,6 +22,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.IdleTimeout = TimeSpan.FromMinutes(30); // 30分钟如果不动，Session失效
     options.Cookie.HttpOnly = true; // 增强安全性，JS无法读取
     options.Cookie.IsEssential = true; // 必须的 Cookie
@@ -67,15 +69,14 @@ app.UseStaticFiles(); // 允许访问 wwwroot 下的 css/js/图片
 
 app.UseRouting();
 
+app.UseSession();
+
 // 中间件顺序非常重要：
 // 1. 先认证 (Authentication): 检查 "你是谁" (读 Cookie)
 app.UseAuthentication();
 
 // 2. 再授权 (Authorization): 检查 "你能干什么" (角色权限)
 app.UseAuthorization();
-
-// 3. Session 必须在 UseRouting 之后，MapControllerRoute 之前
-app.UseSession();
 
 app.MapControllerRoute(
     name: "default",

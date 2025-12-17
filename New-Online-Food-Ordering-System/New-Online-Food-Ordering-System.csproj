@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>New_Online_Food_Ordering_System</RootNamespace>
+    <UserSecretsId>017da0ad-8803-4a61-839c-1ccf882a1986</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

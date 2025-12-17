@@ -1,0 +1,38 @@
+﻿@model New_Online_Food_Ordering_System.Models.Table
+
+@{
+    ViewData["Title"] = "Create New Table";
+    Layout = "_Layout";
+}
+
+<div class="container mt-5" style="min-height: 80vh;">
+    <h2 class="text-white mb-4">Add New Dining Table</h2>
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="CreateTable" method="post" class="bg-dark p-4 rounded shadow-lg">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label text-white">Table Name (e.g., No.1, VIP 101)</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Capacity" class="form-label text-white">Capacity (Max Seats)</label>
+                    <input asp-for="Capacity" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="Capacity" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-save me-2"></i> Create Table
+                    </button>
+                    <a asp-action="Tables" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-arrow-left me-2"></i> Back to List
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

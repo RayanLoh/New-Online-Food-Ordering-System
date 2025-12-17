@@ -10,7 +10,7 @@ namespace New_Online_Food_Ordering_System.Models
 
         // 2. 食物名字 (必填)
         [Required(ErrorMessage = "Food Name?")]
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         // 3. 描述 (可以不填，所以加了个问号 ?)
         public string? Description { get; set; }
@@ -21,7 +21,7 @@ namespace New_Online_Food_Ordering_System.Models
         public decimal Price { get; set; }
 
         // 5. 分类 (比如：汉堡、饮料)
-        public string? Category { get; set; }
+        public required string Category { get; set; }
 
         // 6. 图片链接
         public string? ImageUrl { get; set; }
@@ -31,5 +31,7 @@ namespace New_Online_Food_Ordering_System.Models
 
         // 8. 创建时间 (默认是当前时间)
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }

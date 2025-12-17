@@ -31,6 +31,7 @@ namespace New_Online_Food_Ordering_System.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Category")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -40,6 +41,7 @@ namespace New_Online_Food_Ordering_System.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImageUrl")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsAvailable")
@@ -72,6 +74,9 @@ namespace New_Online_Food_Ordering_System.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("TableId")
+                        .HasColumnType("int");
+
                     b.Property<string>("TableName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -79,10 +84,9 @@ namespace New_Online_Food_Ordering_System.Migrations
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(max)");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("TableId");
 
                     b.ToTable("Orders", (string)null);
                 });
@@ -111,7 +115,8 @@ namespace New_Online_Food_Ordering_System.Migrations
 
                     b.HasIndex("FoodItemId");
 
-                    b.HasIndex("OrderId");
+                    b.HasIndex("OrderId", "FoodItemId")
+                        .IsUnique();
 
                     b.ToTable("OrderItems", (string)null);
                 });
@@ -127,25 +132,39 @@ namespace New_Online_Food_Ordering_System.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("int");
 
-                    b.Property<bool>("IsAvailable")
-                        .HasColumnType("bit");
+                    b.Property<int?>("CurrentOrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CurrentOrderId1")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("QrCodeUrl")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tables");
+                    b.HasIndex("CurrentOrderId1");
+
+                    b.ToTable("Tables", (string)null);
+                });
+
+            modelBuilder.Entity("New_Online_Food_Ordering_System.Models.Order", b =>
+                {
+                    b.HasOne("New_Online_Food_Ordering_System.Models.Table", "Table")
+                        .WithMany("Orders")
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Table");
                 });
 
             modelBuilder.Entity("New_Online_Food_Ordering_System.Models.OrderItem", b =>
                 {
                     b.HasOne("New_Online_Food_Ordering_System.Models.FoodItem", "FoodItem")
-                        .WithMany()
+                        .WithMany("OrderItems")
                         .HasForeignKey("FoodItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -161,9 +180,28 @@ namespace New_Online_Food_Ordering_System.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("New_Online_Food_Ordering_System.Models.Table", b =>
+                {
+                    b.HasOne("New_Online_Food_Ordering_System.Models.Order", "CurrentOrder")
+                        .WithMany()
+                        .HasForeignKey("CurrentOrderId1");
+
+                    b.Navigation("CurrentOrder");
+                });
+
+            modelBuilder.Entity("New_Online_Food_Ordering_System.Models.FoodItem", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
             modelBuilder.Entity("New_Online_Food_Ordering_System.Models.Order", b =>
                 {
                     b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("New_Online_Food_Ordering_System.Models.Table", b =>
+                {
+                    b.Navigation("Orders");
                 });
 #pragma warning restore 612, 618
         }

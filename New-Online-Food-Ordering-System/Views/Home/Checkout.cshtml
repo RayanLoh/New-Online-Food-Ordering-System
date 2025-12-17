@@ -1,4 +1,12 @@
-﻿<main>
+﻿@using New_Online_Food_Ordering_System.Models
+@{
+    ViewData["Title"] = "Checkout";
+    Layout = "_Layout";
+    // 假设你在 ViewBag 传了总价
+    decimal totalPrice = ViewBag.TotalPrice ?? 0;
+}
+
+<main>
     <section class="checkout-section">
         <h2 class="section-title">Checkout</h2>
         <div class="checkout-container">
@@ -6,21 +14,30 @@
             <div class="payment-qr">
                 <h3>Pay with Touch 'n Go</h3>
                 <p>Scan the QR code below to complete your payment.</p>
-                <img src="src/tng-qr-code.png" alt="TNG QR Code" class="qr-code-img">
+
+                @* 确保图片路径正确，建议放在 wwwroot/images 下 *@
+                <img src="~/images/tng-qr-code.png" alt="TNG QR Code" class="qr-code-img" style="width:250px;">
 
                 <div class="checkout-total">
                     <strong>Total to Pay:</strong>
-                    <span id="checkout-total-price">$0.00</span>
+                    @* 🟢 这里变为动态显示金额 *@
+                    <span id="checkout-total-price">RM @totalPrice.ToString("F2")</span>
                 </div>
             </div>
 
             <div class="payment-confirm">
                 <h3>Confirm Your Payment</h3>
                 <p>After scanning, please click the button below to confirm your order.</p>
-                <button class="btn btn-primary btn-checkout" id="payment-confirmed-btn">
+
+                @* 🟢 按钮保持 ID，方便 JS 绑定 *@
+                <button class="btn btn-success btn-lg w-100" id="payment-confirmed-btn">
                     <i class="fas fa-check"></i> I Have Paid
                 </button>
-                <a href="cart.html" class="back-to-cart-link">Back to Cart</a>
+
+                <br />
+                <a asp-controller="Cart" asp-action="Index" class="back-to-cart-link">
+                    <i class="fas fa-arrow-left"></i> Back to Cart
+                </a>
             </div>
 
         </div>
