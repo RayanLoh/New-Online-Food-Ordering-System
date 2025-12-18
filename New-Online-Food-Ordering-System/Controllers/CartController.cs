@@ -146,6 +146,36 @@ namespace New_Online_Food_Ordering_System.Controllers
             // 确保绝对不传 null
             return View(cart);
         }
+
+        public IActionResult Checkout()
+        {
+            // 调用下方定义的辅助方法
+            var (guestId, tableId) = GetSessionIdentifiers();
+
+            if (!tableId.HasValue || string.IsNullOrEmpty(guestId))
+            {
+                return RedirectToAction("Index");
+            }
+
+            // 注意：这里需要引用 static SessionConstants 里的 TableIdKey 和 GuestIdKey
+            var cartKey = $"Cart_T{tableId.Value}_G{guestId}";
+
+            // 确保引用了 New_Online_Food_Ordering_System.Extensions
+            var cartItems = HttpContext.Session.GetObjectFromJson<List<CartItem>>(cartKey) ?? new List<CartItem>();
+
+            if (!cartItems.Any())
+            {
+                return RedirectToAction("Index");
+            }
+
+            // 计算总价
+            decimal totalPrice = cartItems.Sum(item => item.Price * item.Quantity);
+
+            // 存入 ViewBag 传给页面
+            ViewBag.TotalPrice = totalPrice;
+
+            return View();
+        }
     }
 
     // 用于接收更新数量的参数的小类（保留）

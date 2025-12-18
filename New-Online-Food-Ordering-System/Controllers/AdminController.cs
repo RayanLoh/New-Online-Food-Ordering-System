@@ -96,14 +96,17 @@ namespace New_Online_Food_Ordering_System.Controllers
             return View(item);
         }
 
-        // 4. [D]elete: 删除 (为了简单，直接用 POST)
+        // 4. [D]elete: 实际上是禁用/下架
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
             var item = await _context.MenuItems.FindAsync(id);
             if (item != null)
             {
-                _context.MenuItems.Remove(item);
+                // 逻辑修改：不再移除，而是把可用状态设为 false
+                item.IsAvailable = false;
+
+                _context.MenuItems.Update(item);
                 await _context.SaveChangesAsync();
             }
             return RedirectToAction(nameof(Index));

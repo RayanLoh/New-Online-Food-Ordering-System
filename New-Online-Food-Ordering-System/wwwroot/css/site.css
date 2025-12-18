@@ -1333,3 +1333,97 @@ ul {
     /* 假设 Header + Banner 总高度约为 120px，防止内容被遮挡 */
     padding-top: 120px;
 }
+
+/* ======== ORDER CONFIRMATION PAGE ======== */
+
+/* 确保整个页面容器是纯黑背景 */
+.confirmation-wrapper {
+    background-color: var(--color-dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    /* 避开固定导航栏的高度 */
+    padding-top: 100px;
+}
+
+/* 确认卡片样式 */
+.confirmation-card {
+    background-color: var(--color-dark-accent);
+    border: 1px solid var(--color-primary); /* 使用电光绿边框 */
+    border-radius: 16px;
+    padding: 3rem;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(173, 255, 47, 0.1); /* 淡淡的绿光 */
+    animation: fadeIn 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+/* 顶部的成功图标 */
+.confirmation-icon {
+    font-size: 5rem;
+    color: var(--color-primary);
+    margin-bottom: 1.5rem;
+    /* 借用你 site.css 里的 pulse 动画 */
+    animation: pulse 2s infinite;
+}
+
+/* 标题样式 */
+.confirmation-title {
+    color: var(--color-white);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+/* 订单详情区域 */
+.confirmation-details {
+    background-color: var(--color-dark);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+    border: 1px solid #2a2a2a;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+    .detail-row:last-child {
+        margin-bottom: 0;
+        padding-top: 0.75rem;
+        border-top: 1px solid #2a2a2a;
+    }
+
+.detail-label {
+    color: var(--color-light-gray);
+    font-size: 0.9rem;
+}
+
+.detail-value {
+    color: var(--color-white);
+    font-weight: 600;
+}
+
+    .detail-value.total {
+        color: var(--color-primary);
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+/* 底部按钮额外修饰 */
+.confirmation-card .btn-primary {
+    width: 100%;
+    margin-top: 1rem;
+}
+
+/* 提示文字 */
+.confirmation-footer-note {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--color-light-gray);
+}

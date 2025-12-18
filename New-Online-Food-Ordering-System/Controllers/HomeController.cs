@@ -42,47 +42,6 @@ namespace New_Online_Food_Ordering_System.Controllers
            return RedirectToAction("Index", "Cart");
         }
 
-        // HomeController.cs 内部
-
-        public IActionResult Checkout()
-        {
-            // 调用下方定义的辅助方法
-            var (guestId, tableId) = GetSessionIdentifiers();
-
-            if (!tableId.HasValue || string.IsNullOrEmpty(guestId))
-            {
-                return RedirectToAction("Index", "Home");
-            }
-
-            // 注意：这里需要引用 static SessionConstants 里的 TableIdKey 和 GuestIdKey
-            var cartKey = $"Cart_T{tableId.Value}_G{guestId}";
-
-            // 确保引用了 New_Online_Food_Ordering_System.Extensions
-            var cartItems = HttpContext.Session.GetObjectFromJson<List<CartItem>>(cartKey) ?? new List<CartItem>();
-
-            if (!cartItems.Any())
-            {
-                return RedirectToAction("Index", "Cart", "Cart"); // 明确跳回 Cart 控制器的 Index
-            }
-
-            // 计算总价
-            decimal totalPrice = cartItems.Sum(item => item.Price * item.Quantity);
-
-            // 存入 ViewBag 传给页面
-            ViewBag.TotalPrice = totalPrice;
-
-            return View();
-        }
-
-        // 🟢 必须把这个方法也复制到 HomeController 类里面
-        private (string? GuestId, int? TableId) GetSessionIdentifiers()
-        {
-            // 这里使用你 static 导入的常量
-            var guestId = HttpContext.Session.GetString(New_Online_Food_Ordering_System.SessionConstants.GuestIdKey);
-            var tableId = HttpContext.Session.GetInt32(New_Online_Food_Ordering_System.SessionConstants.TableIdKey);
-            return (guestId, tableId);
-        }
-
         public IActionResult Contact()
         {
             return View();
@@ -117,6 +76,13 @@ namespace New_Online_Food_Ordering_System.Controllers
             {
                 // 生成一个唯一的临时 ID
                 HttpContext.Session.SetString(GuestIdKey, Guid.NewGuid().ToString().Substring(0, 8));
+            }
+
+            if (tableId == null)
+            {
+                // 商业逻辑：没选桌子不给看菜单，跳回选桌页面，并给个提示
+                TempData["Warning"] = "Please select a table before browsing the menu.";
+                return RedirectToAction("SelectTable");
             }
 
             // 4. 加载菜单项

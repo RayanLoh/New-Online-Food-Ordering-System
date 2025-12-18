@@ -21,12 +21,18 @@ namespace New_Online_Food_Ordering_System.Controllers
         public async Task<IActionResult> PlaceOrder()
         {
             var (guestId, tableId) = GetSessionIdentifiers();
+
             // 如果读不到，返回 JSON 错误
             if (!tableId.HasValue || string.IsNullOrEmpty(guestId))
                 return Json(new { success = false, message = "Session expired, please re-select table." });
 
             var cartKey = $"Cart_T{tableId.Value}_G{guestId}";
             var cartItems = GetCartFromSession(cartKey);
+
+            if (cartItems == null || !cartItems.Any())
+            {
+                return Json(new { success = false, message = "Your cart is empty." });
+            }
 
             var table = await _context.Tables.FirstOrDefaultAsync(t => t.Id == tableId.Value);
 
@@ -69,7 +75,7 @@ namespace New_Online_Food_Ordering_System.Controllers
 
                     // 🟢 确保在所有数据库操作完成后再删除 Session
                     HttpContext.Session.Remove(cartKey);
-                    HttpContext.Session.Remove(TableIdKey);
+                    //HttpContext.Session.Remove(TableIdKey);
 
                     // 如果是 AJAX 请求，建议返回 JSON 告知跳转地址
                     return Json(new { success = true, redirectUrl = Url.Action("OrderConfirmation", new { orderId = newOrder.Id }) });
@@ -78,11 +84,10 @@ namespace New_Online_Food_Ordering_System.Controllers
                 {
                     await transaction.RollbackAsync();
 
-                    // 🟢 获取最深层的错误信息
-                    var innerError = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                    // 🟢 关键：获取最深层的报错信息（比如：哪一列不能为 NULL）
+                    var detailedError = ex.InnerException?.Message ?? ex.Message;
 
-                    // 返回详细的错误供我们调试
-                    return Json(new { success = false, message = "System Error: " + innerError });
+                    return Json(new { success = false, message = "Database Error: " + detailedError });
                 }
             }
         }

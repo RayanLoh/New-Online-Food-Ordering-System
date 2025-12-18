@@ -290,65 +290,38 @@ function setActiveNavLinks() {
     });
 }
 
-// site.js 或 Checkout 页面的 script
-document.getElementById('payment-confirmed-btn').addEventListener('click', function () {
-    // 弹出加载提示
-    this.disabled = true;
-    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-
-    // 调用后端的 PlaceOrder 方法
-    fetch('/Order/PlaceOrder', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        }
-    })
-        .then(response => {
-            if (response.redirected) {
-                // 如果成功，后端会重定向到 OrderConfirmation 页面
-                window.location.href = response.url;
-            } else {
-                return response.json().then(err => { throw err; });
-            }
-        })
-        .catch(error => {
-            alert("Order failed: " + (error.message || "Please try again."));
-            this.disabled = false;
-            this.innerHTML = '<i class="fas fa-check"></i> I Have Paid';
-        });
-});
-
+// 支付确认逻辑修复版
 document.addEventListener('DOMContentLoaded', function () {
     const payBtn = document.getElementById('payment-confirmed-btn');
 
-    if (payBtn) {
+    if (payBtn && !payBtn.dataset.initialized) {
+        payBtn.dataset.initialized = "true";
+
         payBtn.addEventListener('click', function () {
-            // 防止重复点击
+            if (payBtn.disabled) return;
+
             payBtn.disabled = true;
             payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
 
-            // 发送 POST 请求到 OrderController 的 PlaceOrder Action
             fetch('/Order/PlaceOrder', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' }
             })
-                .then(res => {
-                    // 如果后端执行了 RedirectToAction，fetch 会拿到 redirected 为 true
-                    if (res.redirected) {
-                        window.location.href = res.url;
-                    } else {
-                        return res.json();
-                    }
-                })
+                .then(res => res.json()) // 🟢 直接解析 JSON
                 .then(data => {
-                    if (data && !data.success) {
-                        alert("Error: " + data.message);
+                    if (data.success) {
+                        // 🟢 成功：手动跳转到后端给出的 redirectUrl
+                        window.location.href = data.redirectUrl;
+                    } else {
+                        // 🔴 失败：显示错误并恢复按钮
+                        alert("Order failed: " + (data.message || "Please try again."));
                         payBtn.disabled = false;
                         payBtn.innerHTML = '<i class="fas fa-check"></i> I Have Paid';
                     }
                 })
                 .catch(err => {
-                    console.error(err);
+                    console.error("Fetch error:", err);
+                    alert("Network error, please check your connection.");
                     payBtn.disabled = false;
                     payBtn.innerHTML = '<i class="fas fa-check"></i> I Have Paid';
                 });
