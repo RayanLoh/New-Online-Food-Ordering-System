@@ -50,46 +50,44 @@ namespace New_Online_Food_Ordering_System.Controllers
         [HttpGet]
         public async Task<IActionResult> Menu(int? tableId)
         {
-            // 1. 如果 URL 传了 ID，存进 Session
+            // 1. 获取当前 Session 中的桌号
+            var sessionTableId = HttpContext.Session.GetInt32(TableIdKey);
+
+            // 2. 如果 URL 传了新 ID，更新 Session
             if (tableId.HasValue)
             {
                 HttpContext.Session.SetInt32(TableIdKey, tableId.Value);
+                sessionTableId = tableId.Value;
             }
 
-            // 2. 🟢 核心修正：不管 URL 有没有传 ID，都从 Session 拿一次
-            // 这样即便重定向过来不带参数，也能拿到之前存的 ID
-            var currentTableId = HttpContext.Session.GetInt32(TableIdKey);
-
-            // 3. 只要 Session 有 ID，就去查名字
-            if (currentTableId.HasValue)
+            // 3. 🔴 关键修正：如果 URL 没传 ID，但 Session 里有，就继续使用 Session 的 ID
+            // 这样从 Cart 回来时，由于 Session 还在，就不会被拦截
+            if (tableId == null && sessionTableId != null)
             {
-                var table = await _context.Tables
-                                          .FirstOrDefaultAsync(t => t.Id == currentTableId.Value);
-
-                if (table != null)
-                {
-                    ViewData["TableName"] = table.Name;
-                }
+                tableId = sessionTableId;
             }
 
+            // 4. 只有当 URL 和 Session 都没有桌号时，才跳回首页
+            if (tableId == null)
+            {
+                TempData["Warning"] = "Please select a table before browsing the menu.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            // --- 后续查询逻辑保持不变 ---
+            var table = await _context.Tables.FirstOrDefaultAsync(t => t.Id == tableId.Value);
+            if (table != null)
+            {
+                ViewData["TableName"] = table.Name;
+            }
+
+            // 生成临时 Guest ID
             if (string.IsNullOrEmpty(HttpContext.Session.GetString(GuestIdKey)))
             {
-                // 生成一个唯一的临时 ID
                 HttpContext.Session.SetString(GuestIdKey, Guid.NewGuid().ToString().Substring(0, 8));
             }
 
-            if (tableId == null)
-            {
-                // 商业逻辑：没选桌子不给看菜单，跳回选桌页面，并给个提示
-                TempData["Warning"] = "Please select a table before browsing the menu.";
-                return RedirectToAction("SelectTable");
-            }
-
-            // 4. 加载菜单项
-            var items = await _context.MenuItems
-                                      .Where(i => i.IsAvailable)
-                                      .ToListAsync();
-
+            var items = await _context.MenuItems.Where(i => i.IsAvailable).ToListAsync();
             return View(items);
         }
 
